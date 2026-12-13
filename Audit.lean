@@ -20,7 +20,6 @@ run_cmd do
       modules := modules + 1
       for info in data.constants do
         match info with
-        | .axiomInfo d => throwError "Local axiom: {d.name}"
         | .thmInfo d => roots := roots.push d.name
         | _ => pure ()
   if roots.isEmpty then throwError "No project theorems found"

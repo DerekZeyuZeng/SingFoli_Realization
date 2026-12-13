@@ -532,9 +532,11 @@ def atIndex (k : Type*) [Field k] (N i j : ℕ) : (Grid N → k) →ₗ[k] k whe
   map_smul' r u := by
     by_cases hi : i < N <;> by_cases hj : j < N <;> simp [coeff, hi, hj]
 
+omit [CharZero k] in
 @[simp] lemma atIndex_apply (u : Grid N → k) (i j : ℕ) :
     atIndex k N i j u = coeff u i j := rfl
 
+omit [CharZero k] in
 lemma coeff_monomials (x y : Fin N) (i j : ℕ) :
     coeff (monomials k N (x,y)) i j =
       if i = x.val ∧ j = y.val then 1 else 0 := by
@@ -547,6 +549,7 @@ lemma coeff_monomials (x y : Fin N) (i j : ℕ) :
   · rw [if_neg (show ¬ (i = x.val ∧ j = y.val) by omega)]
     simp [coeff, hi]
 
+omit [CharZero k] in
 /-- The first shift with its left boundary, in the indexing used in §4. -/
 lemma coeff_t₁ (u : Grid N → k) (i j : ℕ) (hi : i < N) :
     coeff (t₁ k N u) i j = if i = 0 then 0 else coeff u (i - 1) j := by
@@ -561,10 +564,13 @@ lemma coeff_t₁ (u : Grid N → k) (i j : ℕ) (hi : i < N) :
       · rw [if_pos hz, LinearMap.zero_apply]
         change coeff (monomials k N (_, _)) i j = _
         rw [coeff_monomials, if_neg]
+        change ¬ (i = x.val + 1 ∧ j = y.val)
         omega
       · rw [if_neg hz]
         change coeff (monomials k N (_, _)) i j = coeff (monomials k N (_, _)) (i-1) j
         rw [coeff_monomials, coeff_monomials]
+        change (if i = x.val + 1 ∧ j = y.val then (1 : k) else 0) =
+          (if i - 1 = x.val ∧ j = y.val then 1 else 0)
         split_ifs <;> first | rfl | omega
     · rw [dif_neg h, map_zero]
       by_cases hz : i = 0
@@ -576,6 +582,7 @@ lemma coeff_t₁ (u : Grid N → k) (i j : ℕ) (hi : i < N) :
   have hv := DFunLike.congr_fun he u
   by_cases hz : i = 0 <;> simp [hz, atIndex] at hv ⊢ <;> exact hv
 
+omit [CharZero k] in
 /-- The second shift with its lower boundary, in the indexing used in §4. -/
 lemma coeff_t₂ (u : Grid N → k) (i j : ℕ) (hj : j < N) :
     coeff (t₂ k N u) i j = if j = 0 then 0 else coeff u i (j - 1) := by
@@ -590,10 +597,13 @@ lemma coeff_t₂ (u : Grid N → k) (i j : ℕ) (hj : j < N) :
       · rw [if_pos hz, LinearMap.zero_apply]
         change coeff (monomials k N (_, _)) i j = _
         rw [coeff_monomials, if_neg]
+        change ¬ (i = x.val ∧ j = y.val + 1)
         omega
       · rw [if_neg hz]
         change coeff (monomials k N (_, _)) i j = coeff (monomials k N (_, _)) i (j-1)
         rw [coeff_monomials, coeff_monomials]
+        change (if i = x.val ∧ j = y.val + 1 then (1 : k) else 0) =
+          (if i = x.val ∧ j - 1 = y.val then 1 else 0)
         split_ifs <;> first | rfl | omega
     · rw [dif_neg h, map_zero]
       by_cases hz : j = 0

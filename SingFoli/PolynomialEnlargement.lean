@@ -1,6 +1,5 @@
 import SingFoli.Enlargement
 import SingFoli.Anchors
-import Mathlib.Tactic.FinCases
 
 /-!
 # The polynomial bracket of rank 8 + N
@@ -120,7 +119,8 @@ theorem jet_put (hN : Even (n+1)) (k : ℕ) :
   induction k with
   | zero => exact jacobiator_put hN
   | succ k ih =>
-    rw [Data.jet_succ, ih, coeff_put, Function.iterate_succ_apply'] <;> rfl
+    rw [Data.jet_succ, ih, coeff_put, Function.iterate_succ_apply']
+    rfl
 
 theorem coeff_basis (X : VF) (i : Vertical) : coeff X (basis i) = 0 :=
   coeff_unit X i
@@ -162,10 +162,10 @@ structure Auxiliary (X : VF) : Prop where
   bb : ∀ i, X (MvPolynomial.X (.b i)) = 0
   comm : ⁅E true, X⁆ = 0
 
-theorem aux_z : Auxiliary (pderiv .z) := by
+theorem aux_z : Auxiliary ((pderiv Coord.z : VF)) := by
   constructor <;> simp [p, q, Pi.single_apply, E_comm_z]
 
-theorem aux_s (i : Bool) : Auxiliary (pderiv (.s i)) := by
+theorem aux_s (i : Bool) : Auxiliary ((pderiv (Coord.s i) : VF)) := by
   constructor <;> simp [p, q, Pi.single_apply, E_comm_s]
 
 variable {X : VF}
@@ -199,19 +199,19 @@ theorem invariant (u : Section) (hu : ∀ X : VF, Auxiliary X → coeff X u = 0)
     (data n).Invariant (put u) := by
   intro x
   funext i
-  have hz : pderiv .z (put u i) = 0 := by
-    have h := coeff_put (n:=n) (pderiv .z) u
+  have hz : (pderiv Coord.z : VF) (put u i) = 0 := by
+    have h := coeff_put (n:=n) ((pderiv Coord.z : VF)) u
     rw [hu _ aux_z] at h
-    change coeff (pderiv .z) (put u) i = 0
+    change coeff ((pderiv Coord.z : VF)) (put u) i = 0
     rw [h]
     rcases i with k|j
     · simp only [put]
       split <;> rfl
     · rfl
-  have hs (b : Bool) : pderiv (.s b) (put u i) = 0 := by
-    have h := coeff_put (n:=n) (pderiv (.s b)) u
+  have hs (b : Bool) : (pderiv (Coord.s b) : VF) (put u i) = 0 := by
+    have h := coeff_put (n:=n) ((pderiv (Coord.s b) : VF)) u
     rw [hu _ (aux_s b)] at h
-    change coeff (pderiv (.s b)) (put u) i = 0
+    change coeff ((pderiv (Coord.s b) : VF)) (put u) i = 0
     rw [h]
     rcases i with k|j
     · simp only [put]
@@ -306,15 +306,19 @@ theorem frame_eq_ordered (hN : Even (n+1)) (i j : Fin 8) (h : i ≤ j) :
   have he1 : expanded n (unitVec (.inl 0)) = E false := anchor_e₁
   have he2 : expanded n (unitVec (.inl 1)) = E true := anchor_e₂
   have ht : expanded n (unitVec (.inl 2)) = Anchors.T (n+1) := anchor_T
+  have eight : ∀ k : Fin 8, k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 := by
+    decide
+  have hBA : ⁅B false (n+1), A true (n+1)⁆ = 0 := by rw [← lie_skew, A_comm_B, neg_zero]
   unfold FrameEq
-  fin_cases i <;> fin_cases j <;> try exact False.elim (by revert h; decide)
+  rcases eight i with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;>
+    rcases eight j with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;>
+    try exact False.elim (by revert h; decide)
   all_goals
-    simp only [Fin.isValue, he1, he2, ht, anchor_U, anchor_A₁, anchor_A₂,
+    simp only [he1, he2, ht, anchor_U, anchor_A₁, anchor_A₂,
       anchor_B₁, anchor_B₂, lie_self, E_comm_E, E_comm_U, E_comm_A, E_comm_B, T_comm_U,
       T_comm_A, T_comm_B, U_comm_A, U_comm_B, A_comm_A, A_comm_B, B_comm_B, anchor_bracket₁ hN,
       anchor_bracket₂ hN]
-    simp [unitVec, e₁, e₂, Enlargement.T, Pi.single_apply,
-      show ⁅B false (n+1), A true (n+1)⁆ = 0 by rw [← lie_skew, A_comm_B, neg_zero]]
+    simp [unitVec, e₁, e₂, Enlargement.T, Pi.single_apply, hBA]
 
 theorem frame_eq (hN : Even (n+1)) (i j : Frame n) : FrameEq n i j := by
   rcases i with i|i

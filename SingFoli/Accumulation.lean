@@ -334,6 +334,7 @@ private theorem supp_subset {g : E → F} {S : Set E} (h : ∀ x, x ∉ S → g 
   by_contra hnx
   exact hx (h x hnx)
 
+omit [NormedSpace ℝ F] in
 private theorem compact_patch [ProperSpace E] {g : E → F} {n : ℕ}
     (h : ∀ x, x ∉ patch v n → g x = 0) : HasCompactSupport g :=
   (isCompact_closedBall (center v n) (scale n / 8)).of_isClosed_subset
@@ -620,8 +621,8 @@ theorem relation_leading_term {A : ℕ → System I E} {B : System I E}
     (ht : Tendsto (fun n => H (u n) -
       g i (center (fun j => (u j : E)) n) / scale n ^ d) atTop (𝓝 0)) :
     ∀ x, H x = 0 := by
-  have hv (n : ℕ) : ‖(u n : E)‖ = 1 := by
-    simpa [mem_sphere] using (u n).property
+  have hv (n : ℕ) : ‖(u n : E)‖ = 1 :=
+    (dist_zero_right (u n : E)).symm.trans (mem_sphere.mp (u n).property)
   apply dense_tails_vanishing hu hc
   apply ht.congr'
   filter_upwards [System.relations_eventually_zero hv hm hmin hg hrel] with n hn

@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - name: Install pinned Lean release
@@ -23,7 +23,9 @@ jobs:
           curl -fLsS --retry 3 "https://github.com/leanprover/lean4/releases/download/v$version/lean-$version-linux.tar.zst" | tar --zstd -xf - -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/lean-$version-linux/bin" >> "$GITHUB_PATH"
       - name: Restore Mathlib
-        run: lake exe cache get
+        run: |
+          git clone --depth 1 --branch v4.19.0 https://github.com/leanprover-community/mathlib4 .lake/packages/mathlib
+          lake exe cache get
       - name: Compile the library
         run: lake build
       - name: Check axiom dependencies

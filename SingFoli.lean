@@ -10,5 +10,6 @@ import SingFoli.Polynomial
 import SingFoli.PolynomialEnlargement
 import SingFoli.Rank
 import SingFoli.Sharpness
+import SingFoli.Stalk
 import SingFoli.Syzygy
 import SingFoli.Weight

@@ -116,6 +116,7 @@ theorem strict_comparison (hb : Alternating b) {a : L → L → L}
     J b (T x) (T y) (T z) = d₂ a (fun u => b (T u)) (defect b a T) x y z := by
   simpa only [ha, map_zero, sub_zero] using comparison hb a T x y z
 
+omit [AddCommGroup L] in
 /-- The term quadratic in a change of lift vanishes modulo the maximal ideal
 when the new summand maps into the kernel of a minimal cover. -/
 theorem change_lift (hb : Alternating b) (a : L → L → L) (T S : L → H) (x y : L) :

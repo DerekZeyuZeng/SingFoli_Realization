@@ -149,7 +149,7 @@ private theorem xy {i j : ℕ} (hi : i < N) (hj : j < N) {v : H} (hv : Null a b 
     zero_mul, one_mul, add_zero, zero_add, sub_zero, ← lie_skew v X, map_neg,
     LinearMap.neg_apply, S.skew i (j-1) v X, S.skew i j ⁅Y,v⁆ X, S.skew i j ⁅X,v⁆ Y] at h
   simp only [R, P, Q, lie_lie X Y v, map_sub]
-  split_ifs at * <;> first | (convert h using 1 <;> abel) | grind
+  split_ifs at * <;> (convert h using 1; abel)
 
 private theorem zeroDeep (h : lowerCentralSeries K H H N = ⊥) {m : ℕ} {v : H}
     (hv : v ∈ lowerCentralSeries K H H m) (hm : N ≤ m) : v = 0 := by

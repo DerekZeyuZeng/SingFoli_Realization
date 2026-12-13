@@ -1,4 +1,5 @@
 import SingFoli.Polynomial
+import Mathlib.Algebra.MvPolynomial.CommRing
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.RingTheory.Derivation.Lie
 import Mathlib.Tactic.Abel
@@ -78,7 +79,7 @@ theorem E_w_ne {i j : Bool} (h : i ≠ j) : E i (w j N) = 0 :=
 theorem E_v_ne {i j : Bool} (h : i ≠ j) : E i (v j N) = 0 :=
   E_V_of_const (E i) (E_p i j) (E_q i j) (E_a_ne h) (E_b_ne h) N
 
-theorem ds_w : pderiv (.s i) (w j N) = 0 := by
+theorem ds_w : (pderiv (Coord.s i) : VF) (w j N) = 0 := by
   apply E_P_of_const <;> simp [p, q, Pi.single_apply]
 
 theorem lie_scale (X Y : VF) (f : R) :
@@ -98,18 +99,18 @@ theorem scale_lie (X Y : VF) (f : R) :
   ring
 
 theorem partial_comm (x y : Coord) :
-    ⁅(pderiv x : VF), pderiv y⁆ = 0 := by
+    ⁅(pderiv x : VF), (pderiv y : VF)⁆ = 0 := by
   apply MvPolynomial.derivation_ext
   intro z
   simp only [Derivation.commutator_apply, pderiv_X, Pi.single_apply]
   split_ifs <;> simp
 
 theorem E_comm_s :
-    ⁅E i, pderiv (.s j)⁆ = 0 := by
+    ⁅E i, (pderiv (Coord.s j) : VF)⁆ = 0 := by
   simp [E, add_lie, scale_lie, partial_comm, p, q, Pi.single_apply]
 
 theorem E_comm_z :
-    ⁅E i, pderiv .z⁆ = 0 := by
+    ⁅E i, (pderiv Coord.z : VF)⁆ = 0 := by
   simp [E, add_lie, scale_lie, partial_comm, p, q, Pi.single_apply]
 
 theorem E_z : E i (X .z) = 0 := by simp [E, Pi.single_apply]
@@ -126,7 +127,7 @@ theorem E_comm_A : ⁅E i, A j N⁆ = 0 := by
 theorem E_comm_B : ⁅E i, B j N⁆ = 0 := by
   simp [B, lie_scale, E_comm_s, E_q]
 
-theorem T_comm_s : ⁅T N, pderiv (.s i)⁆ = 0 := by
+theorem T_comm_s : ⁅T N, (pderiv (Coord.s i) : VF)⁆ = 0 := by
   simp [T, add_lie, scale_lie, partial_comm, ds_w, d, p, q, Pi.single_apply]
 
 theorem T_comm_U : ⁅T N, U⁆ = 0 := by
@@ -186,7 +187,7 @@ theorem anchor_basis_A : anchor N (basis (.a i)) = A i N := by
 theorem anchor_basis_B : anchor N (basis (.b i)) = B i N := by
   cases i <;> simp [anchor, basis, Pi.single_apply]
 
-theorem anchor_rel : anchor N (rel i N) = (d i * v i N) • pderiv (.s i) := by
+theorem anchor_rel : anchor N (rel i N) = (d i * v i N) • (pderiv (Coord.s i) : VF) := by
   rw [rel, map_sub, map_smul, map_smul, anchor_basis_A, anchor_basis_B, A, B,
     smul_smul, smul_smul, ← sub_smul, d, v, d_mul_V]
   rw [mul_comm ((X (.b i) : R) ^ N), mul_comm ((X (.a i) : R) ^ N)]
