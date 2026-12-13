@@ -75,3 +75,22 @@ theorem reductions (p : E →ₗ[R] F) (sur : Surjective p)
   exact ⟨LinearEquiv.ofBijective g ⟨inj,onto⟩, fun _ => rfl⟩
 
 end SingFoli.Stalk
+
+namespace SingFoli.Stalk
+
+variable {R E F : Type*} [CommRing R] [AddCommGroup E] [Module R E]
+  [AddCommGroup F] [Module R F]
+
+/-- Finite presentation of the image of a given generating map. -/
+def PresentedImage (p : E →ₗ[R] F) : Prop := Module.FinitePresentation R (LinearMap.range p)
+
+theorem not_presented_image [Module.Finite R E] (p : E →ₗ[R] F)
+    (m : Ideal R) (locality : m ≤ Ideal.jacobson ⊥) (nonzero : LinearMap.ker p ≠ ⊥)
+    {q : R} (hq : q ∈ m) (h : ∀ x ∈ LinearMap.ker p, ∃ y ∈ LinearMap.ker p, q • y = x) :
+    ¬ PresentedImage p := by
+  refine not_finitely_presented p.rangeRestrict p.surjective_rangeRestrict m locality ?_ ?_
+  · rwa [LinearMap.ker_rangeRestrict]
+  · rw [LinearMap.ker_rangeRestrict]
+    exact divisible m hq _ h
+
+end SingFoli.Stalk

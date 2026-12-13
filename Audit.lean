@@ -33,3 +33,10 @@ run_cmd do
     unless #[``propext, ``Quot.sound, ``Classical.choice].contains ax do
       throwError "Unexpected axiom: {ax}"
   logInfo m!"Checked {roots.size} theorem declarations in {modules} modules (including generated declarations). Axioms: {state.axioms}"
+
+#print axioms SingFoli.GermModel.proposition_5_3
+#print axioms SingFoli.SmoothModel.global_polynomial_frame
+#print axioms SingFoli.SmoothModel.theorem_B
+#print axioms SingFoli.SphereModel.theorem_A
+#print axioms SingFoli.SmoothGerm.proposition_8_1
+#print axioms SingFoli.SphereModel.sphere_with_reductions
