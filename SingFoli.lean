@@ -1,2 +1,14 @@
+import SingFoli.Accumulation
+import SingFoli.Anchors
 import SingFoli.Coefficients
+import SingFoli.Enlargement
+import SingFoli.Jacobi
+import SingFoli.Minimal
+import SingFoli.Nilpotent
+import SingFoli.Obstruction
 import SingFoli.Polynomial
+import SingFoli.PolynomialEnlargement
+import SingFoli.Rank
+import SingFoli.Sharpness
+import SingFoli.Syzygy
+import SingFoli.Weight
