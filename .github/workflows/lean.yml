@@ -36,3 +36,7 @@ jobs:
           lake build
       - name: Check axiom dependencies
         run: lake env lean Audit.lean
+      - name: Replay project declarations in the Lean kernel
+        env:
+          LEAN_ABORT_ON_PANIC: "1"
+        run: lake env lean --run Replay.lean

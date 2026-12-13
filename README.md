@@ -94,6 +94,6 @@ lake env lean Audit.lean
 
 [Audit.lean](Audit.lean) collects the transitive axiom dependencies of every theorem in the imported project modules, including private and generated declarations. It fails on any dependency outside `propext`, `Classical.choice` and `Quot.sound`. This checks proof dependencies. The table above records what the Lean statements actually assume.
 
-For a separate local kernel replay after the build, run `lake env lean --run Replay.lean`. [Replay.lean](Replay.lean) starts with external imports alone and rechecks the project declarations from the compiled modules, excluding unsafe and partial code. The CI workflow runs the source build and axiom audit.
+For a separate local kernel replay after the build, run `lake env lean --run Replay.lean`. [Replay.lean](Replay.lean) starts with external imports alone and rechecks the project declarations from the compiled modules, excluding unsafe and partial code. The CI workflow runs the source build, axiom audit and kernel replay.
 
 The source PDF is identified by SHA-256 `0004b19c14cba4c531e3029f71d78e6c697543f35aa0b151713bdb322d7b2022`. It is not distributed here.
