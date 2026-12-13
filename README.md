@@ -2,22 +2,39 @@
 
 Lean 4 companion to Zeyu Zeng, *A smooth singular foliation with no local finite-rank Lie algebroid realization*, manuscript of December 12, 2026.
 
-**Status.** This is a partial formalization. Lean checks the sharp Lie algebra obstruction for the monomial module, the smooth upper bound in Theorem B, and a concrete accumulation construction in a chart. The sharp **smooth** lower bound is open in this repository. A successful build does not establish Theorems A and B in full.
+**Main results.** Lean checks Theorems A and B in the local frame formulation of a Lie algebroid. The actual smooth germ ring, the smooth rank lower bound and the sphere construction are included. Some auxiliary results of the paper remain outside the formalization.
 
-## Geometric statements
+## Theorem A
 
-For every even $N\ge 2$, let $X_N$ be the eight fields of (5.3) on the product of eleven real coordinate lines. The smooth model uses the translated coordinates $x-p$. At the center $p$ the verified statements give
+[SphereModel.theorem_A](SingFoli/TheoremA.lean) gives eight smooth tangent vector fields on the unit sphere in real Euclidean 12-space, global smooth bracket coefficients and a point $o$ with
 
 $$
-\mu_p(\mathcal F_N)=8,\qquad 8\le r_p(\mathcal F_N)\le 8+N.
+\mu_o(\mathcal F)=8,\qquad
+\forall r\in\mathbb N,\quad\neg\mathrm{MRealizable}(X,r,o).
 $$
 
-- [SmoothSystem](SingFoli/SmoothSystem.lean) constructs the eight smooth fields and their structure functions. [SmoothOrigin](SingFoli/SmoothOrigin.lean) checks minimality and the zero values of all fields and structure functions at the center. [ChartMinimal](SingFoli/ChartMinimal.lean) derives the relation equations from the coordinate functions.
-- [GeneratorRank](SingFoli/GeneratorRank.lean) proves that any other finite family generating the same smooth germs has at least eight members, by constructing a retraction of the comparison matrices.
-- [SmoothBound](SingFoli/SmoothBound.lean) contains `global_frame`, `smooth_upper` and `smooth_rank_bounds`. One polynomial frame satisfies the smooth Lie algebroid equations at every point. The image condition is equality of the modules of smooth germs, including all smooth coefficient functions. [SmoothEval](SingFoli/SmoothEval.lean), [SmoothFrame](SingFoli/SmoothFrame.lean) and [Reindex](SingFoli/Reindex.lean) transfer the polynomial calculation to this frame.
-- [ConcreteChart](SingFoli/ConcreteChart.lean) constructs a smooth, flat, compactly supported system with eight minimal generators at the origin and a nonzero flat annihilator. A local realization of rank $r$ would realize **every sufficiently large even model** at the origin with that same rank. The implication `chart_of_lower_bound` uses the missing sharp smooth lower bound as an explicit premise.
+[SphereClosure](SingFoli/SphereClosure.lean) proves that any two elements of the smooth germ span have their Lie bracket in that span at every point. The theorem gives both the relation criterion for minimality and the lower bound on the size of every finite generating family.
 
-The definition [`Realizable`](SingFoli/Accumulation.lean) uses a local trivialization with a smooth anchor and skew structure functions satisfying the anchor and differentiated Jacobi equations. It requires equality of germ spans throughout a neighborhood. All statements about smooth rank here use that definition.
+[ConcreteChart](SingFoli/ConcreteChart.lean) and [TheoremB](SingFoli/TheoremB.lean) glue rescaled copies of the polynomial models in disjoint balls. A realization near the limit point would bound the realizing ranks of a whole tail. [SphereChart](SingFoli/SphereChart.lean), [SphereField](SingFoli/SphereField.lean) and [SphereBracket](SingFoli/SphereBracket.lean) transport the compactly supported construction through a stereographic chart and extend by zero near the pole. [SphereFrame](SingFoli/SphereFrame.lean), [SphereSpan](SingFoli/SphereSpan.lean) and [SphereRank](SingFoli/SphereRank.lean) pull back any proposed realization.
+
+## Theorem B
+
+[SmoothModel.theorem_B](SingFoli/TheoremB.lean) treats every even $N\ge 2$ and any translated center $p$ of the eleven-dimensional coordinate space. For the eight polynomial fields of (5.3),
+
+$$
+\mu_p(\mathcal F_N)=8,\qquad r_p(\mathcal F_N)=8+N.
+$$
+
+- [SmoothSystem](SingFoli/SmoothSystem.lean) constructs the fields. [SmoothOrigin](SingFoli/SmoothOrigin.lean) proves minimality and the zero values of the fields and structure functions at the center. [GeneratorRank](SingFoli/GeneratorRank.lean) proves the comparison with every finite generating family.
+- [PolynomialWitness](SingFoli/PolynomialWitness.lean) provides one global frame of rank $8+N$ using rational polynomial derivations and structure coefficients before evaluation. The same polynomials work at every point. [SmoothBound](SingFoli/SmoothBound.lean) extracts the upper bound.
+- [SmoothGerm](SingFoli/SmoothGerm.lean) uses the subring of germs having representatives smooth on a neighborhood of zero. [GermFrame](SingFoli/GermFrame.lean) turns a local realizing frame into a strict presentation with the same anchor image over this ring. [FrameModel](SingFoli/FrameModel.lean) verifies the bracket identities on arbitrary sections from the frame equations.
+- [SmoothResidue](SingFoli/SmoothResidue.lean) proves Proposition 5.3 by [a direct finite jet argument](JetArgument.md). [FrameBound](SingFoli/FrameBound.lean) combines this with the Lie algebra obstruction. The theorem `smooth_lower` has only the parity and size conditions on $N$ and the proposed smooth realization as hypotheses.
+
+## Meaning of realization
+
+[Realizable](SingFoli/Accumulation.lean) and [MRealizable](SingFoli/SphereRank.lean) quantify over a single frame on a neighborhood. They require smooth anchors and skew structure functions, anchor compatibility, the differentiated Jacobi equations and equality of the **smooth germ modules at every point** of the neighborhood. Equality of pointwise tangent spans would be a weaker condition. The sphere version uses Mathlib's tangent bundle, manifold derivative and Lie bracket.
+
+This is the local description obtained by trivializing a vector bundle. The project does not separately formalize the equivalence with an abstract category of Lie algebroids or sheaves. The smooth germ modules are represented by functions modulo eventual equality, or by sets of representatives invariant under that equality.
 
 ## The sharp obstruction
 
@@ -43,17 +60,14 @@ Among the finite-dimensional surjections $\pi:H\twoheadrightarrow A$ for which $
 | §§2–3 | [Jacobi](SingFoli/Jacobi.lean) | Insertion and deformation identities. For a minimal cover at a point leaf, the action and ternary cocycle descend to actual module quotients. `Presentation.obstruction` constructs the lift from a strict projective presentation and proves the pullback equation. |
 | §5, (5.1)–(5.5) | [Polynomial](SingFoli/Polynomial.lean), [Anchors](SingFoli/Anchors.lean) | Division-free construction of $P$, the identities for $V$ and $F_j$, and the commutators and vertical Jacobiator for derivations of the rational polynomial ring in eleven variables. |
 | Lemmas 5.1–5.2 | [Minimal](SingFoli/Minimal.lean), [Syzygy](SingFoli/Syzygy.lean) | Polynomial relations and the point leaf. A separate proof tests continuous relation coefficients on three lines. Truncated coefficient arrays give a product basis under regular-pair hypotheses. |
-| Proposition 5.3 and Theorem B, lower bound | [Obstruction](SingFoli/Obstruction.lean), [FreeBound](SingFoli/FreeBound.lean), [Descent](SingFoli/Descent.lean), [FreeFiber](SingFoli/FreeFiber.lean) | `rank_of_free_presentation` proves $8+N\le r$ for strict free presentations of the same quotient, given a minimal eight-generator cover with zero reduced bracket and a syzygy map satisfying the four displayed identities in the theorem. Descent, the fiber dimensions, and independence of the three covectors are proved. |
+| Proposition 5.3 and Theorem B, lower bound | [GermRelation](SingFoli/GermRelation.lean), [GermModel](SingFoli/GermModel.lean), [SmoothResidue](SingFoli/SmoothResidue.lean), [Obstruction](SingFoli/Obstruction.lean), [FreeBound](SingFoli/FreeBound.lean) | Smooth syzygy equations, equivariant quotient onto the truncated monomial module, ternary cochain formula, descent and sharp lower bound. |
 | §6 | [Enlargement](SingFoli/Enlargement.lean), [PolynomialEnlargement](SingFoli/PolynomialEnlargement.lean) | The connection and bracket on the enlarged frame. The specialization to polynomial sections proves the terminal identity, anchor compatibility, Jacobi and equality of images for positive even $N$. |
 | §7 | [Accumulation](SingFoli/Accumulation.lean), [Translation](SingFoli/Translation.lean) | Smooth gluing of fields and structure functions on a chart, flatness, preservation of realizations under translation and local rescaling. |
 | §8 | [Accumulation](SingFoli/Accumulation.lean), [Stalk](SingFoli/Stalk.lean) | A nonzero flat annihilator, a leading-term test with a Taylor estimate as input, and the algebraic deductions from a nonzero divisible kernel, including ordinary finite-order reduction. |
 
-## Remaining obligations
+## Scope
 
-1. Construct the coefficient map on the actual smooth syzygies in Proposition 5.3. This requires the Taylor truncation and base change for the common annihilator, plus the scalar, action and Jacobiator identities of `rank_of_free_presentation`.
-2. Construct the algebraic presentations of the common image over the smooth germ ring from the local frame data of `Realizable`. Together with the previous step this would give the lower bound $8+N\le r$ in the same setting as `smooth_upper`.
-3. Use the lower bound in `chart_of_lower_bound`, then transport the compactly supported system to $S^{11}$ and compare the local definition with the manifold formulation of Theorem A.
-4. The full relative strictification classification, derived factorization of §3.3, general homogeneous regular sequences in §4 and derived reduction of §8 are outside the checked results. In particular, ordinary reductions alone do not imply derived equivalences.
+The main proofs use the monomial case of §4 and a finite jet proof in §5. They do not rely on a formalization of the full relative strictification classification in §2, the derived factorization in §3.3, arbitrary homogeneous regular sequences in §4 or the full smooth common-annihilator calculation in Lemma 5.2. The pointwise comparison of Remark 7.1 and the complete derived statement of §8 are also outside the results above.
 
 ## Reproduce the checks
 
