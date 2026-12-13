@@ -2,9 +2,10 @@
 
 A partial Lean 4 formalization of Zeyu Zeng, *A smooth singular foliation with no local finite-rank Lie algebroid realization* (December 12, 2026).
 
-The project uses Lean 4.19.0 and Mathlib v4.19.0. Run `lake exe cache get` and then `lake build`.
+For the coefficient module $W_N=K[t_1,t_2]/(t_1^N,t_2^N)$ and the class $\alpha_1\wedge\alpha_2\wedge\beta\otimes 1$, the minimum kernel dimension of a killing extension is $N$. See [Rank.lean](SingFoli/Rank.lean) and the [coefficient proof](WeightArgument.md).
 
-- [Polynomial](SingFoli/Polynomial.lean) proves the division-free polynomial construction and the identities (5.1), (5.2), (5.7).
-- [Coefficients](SingFoli/Coefficients.lean) defines the degree-two Chevalley–Eilenberg differential in truncated coordinates for §4.
+This is the monomial case of Theorem 4.1. The smooth Theorems A and B are not yet verified end to end.
 
-Theorems A and B have not yet been verified end to end.
+## Reproduction
+
+Use Lean 4.19.0 and Mathlib v4.19.0 as pinned here. Run `lake exe cache get`, `lake build`, and `lake env lean Audit.lean`.

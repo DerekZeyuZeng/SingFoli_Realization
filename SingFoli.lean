@@ -1,2 +1,9 @@
+import SingFoli.Accumulation
 import SingFoli.Coefficients
+import SingFoli.Enlargement
+import SingFoli.Nilpotent
 import SingFoli.Polynomial
+import SingFoli.Rank
+import SingFoli.Sharpness
+import SingFoli.Stalk
+import SingFoli.Weight
