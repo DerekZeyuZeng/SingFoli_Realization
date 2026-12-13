@@ -20,7 +20,11 @@ run_cmd do
       modules := modules + 1
       for info in data.constants do
         match info with
-        | .axiomInfo d => throwError "Project axiom: {d.name}"
+        -- The compiler stores unsafe executable specializations as axiomInfo.
+        -- Inspect every logical axiom here. Below we also trace the dependencies
+        -- of every theorem without filtering the names of those dependencies.
+        | .axiomInfo d =>
+          unless d.isUnsafe do throwError "Project axiom: {d.name}"
         | .thmInfo d => roots := roots.push d.name
         | _ => pure ()
   if roots.isEmpty then throwError "No project theorems found"
