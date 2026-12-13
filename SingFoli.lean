@@ -1,5 +1,6 @@
 import SingFoli.Accumulation
 import SingFoli.Anchors
+import SingFoli.ChartMinimal
 import SingFoli.Coefficients
 import SingFoli.Enlargement
 import SingFoli.Jacobi

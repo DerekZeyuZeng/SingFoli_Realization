@@ -16,7 +16,7 @@ namespace SingFoli.Obstruction
 
 open Jacobi Koszul Syzygy Syzygy.ResidueAction Module
 
-variable {k V M : Type*} [Field k] [CharZero k] [AddCommGroup V] [Module k V]
+variable {k V M : Type*} [Field k] [AddCommGroup V] [Module k V]
   [AddCommGroup M] [Module k M] {N : ℕ} [NeZero N]
 
 section Cochain
@@ -65,13 +65,14 @@ theorem exact_of_primitive (a b t : B →ₗ[k] k) (act : B → M → M)
   have neg (m : Grid N → k) : coeff (-m) i j = -coeff m i j :=
     map_neg (atIndex k N i j) m
   simp only [neg, mul_ite, mul_zero]
-  convert eqn using 1 <;> abel
+  convert eqn using 1
+  abel
 
 end Cochain
 
 section Presentation
 
-variable {R H L P : Type*} [CommRing R] [Algebra k R]
+variable [CharZero k] {R H L P : Type*} [CommRing R] [Algebra k R]
   [AddCommGroup H] [Module R H] [AddCommGroup L] [Module R L]
   [AddCommGroup P] [Module R P] {I : Ideal R}
   {A : Cover I L} {C : Cover I H} {br : P → P → P} {symb : P → R → R}
@@ -108,12 +109,16 @@ theorem rank_of_presentation [Module.Projective R L] [FiniteDimensional k (Fiber
     (source : Presentation A br symb) (target : Presentation C br symb)
     (hC : C.Minimal) (strict : ∀ x y z, J A.br x y z = 0)
     (abelian : ∀ x y, C.bracket x y = 0) (dim : finrank k (Fiber I H) = 8)
-    (a b t : Fiber I H →ₗ[k] k) (ind : Independent a b t)
+    (a b t : Fiber I H →ₗ[k] k)
+    (ind : letI := fiberRing C (C.bracket_jacobi hC)
+           letI := fiberAlgebra (k := k) C (C.bracket_jacobi hC)
+           Independent a b t)
     (W : ResidueAction k V N) (f : Fiber I C.K →ₗ[k] V)
     (hg : ∀ x m, f (C.action x m) =
       a x • W.E₁ (f m) + b x • W.E₂ (f m))
-    (ho : ∀ x y z, f (C.ternary x y z) =
-      volume a b t x y z • W.basis (0,0)) :
+    (ho : letI := fiberRing C (C.bracket_jacobi hC)
+          letI := fiberAlgebra (k := k) C (C.bracket_jacobi hC)
+          ∀ x y z, f (C.ternary x y z) = volume a b t x y z • W.basis (0,0)) :
     8 + N ≤ finrank k (Fiber I L) := by
   have jacA : ∀ x y z, J A.bracket x y z = 0 := by
     intro x y z

@@ -21,11 +21,16 @@ We prove that $d u=a\wedge b\wedge t\otimes 1$ forces $\gamma_{N+1}H\ne0$.
 
 Write $u_{ij}$ for the coefficient of $t_1^it_2^j$, with $0\le i,j<N$.
 An index below zero always gives zero. For each $j$, define a linear form
-$f_{ij}$ by descending recursion with $f_{N-1,j}=0$ and
+$f_{ij}$ by descending recursion, with arbitrary top value $f_{N-1,j}$ and
 
 $$
 f_{i-1,j}=u_{ij}(X,-)+f_{ij}\circ A,\qquad 1\le i<N.
 $$
+
+One may take the top value to be zero. The Lean cochain is a total array
+with no equations imposed outside the truncated square. The auxiliary
+recursion uses the unconstrained value $u_{N,j}(X,-)$ at the top.
+No identity for that coefficient is needed.
 
 On $v,w\in I$ the components of $u-df$ used in the proof are
 

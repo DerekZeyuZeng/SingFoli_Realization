@@ -98,28 +98,40 @@ theorem scale_lie (X Y : VF) (f : R) :
     Derivation.sub_apply, Derivation.leibniz]
   ring
 
+theorem add_lie_vf (X Y Z : VF) : ⁅X + Y, Z⁆ = ⁅X, Z⁆ + ⁅Y, Z⁆ := by
+  apply Derivation.ext
+  intro f
+  simp only [Derivation.commutator_apply, Derivation.add_apply, map_add]
+  ring
+
+theorem lie_add_vf (X Y Z : VF) : ⁅X, Y + Z⁆ = ⁅X, Y⁆ + ⁅X, Z⁆ := by
+  apply Derivation.ext
+  intro f
+  simp only [Derivation.commutator_apply, Derivation.add_apply, map_add]
+  ring
+
 theorem partial_comm (x y : Coord) :
     ⁅(pderiv x : VF), (pderiv y : VF)⁆ = 0 := by
   apply MvPolynomial.derivation_ext
-  intro z
+  intro coordinate
   simp only [Derivation.commutator_apply, pderiv_X, Pi.single_apply]
   split_ifs <;> simp
 
 theorem E_comm_s :
     ⁅E i, (pderiv (Coord.s j) : VF)⁆ = 0 := by
-  simp [E, add_lie, scale_lie, partial_comm, p, q, Pi.single_apply]
+  simp [E, add_lie_vf, scale_lie, partial_comm, p, q, Pi.single_apply]
 
 theorem E_comm_z :
     ⁅E i, (pderiv Coord.z : VF)⁆ = 0 := by
-  simp [E, add_lie, scale_lie, partial_comm, p, q, Pi.single_apply]
+  simp [E, add_lie_vf, scale_lie, partial_comm, p, q, Pi.single_apply]
 
 theorem E_z : E i (X .z) = 0 := by simp [E, Pi.single_apply]
 
 theorem E_comm_E : ⁅E i, E j⁆ = 0 := by
-  simp [E, add_lie, lie_add, lie_scale, scale_lie, partial_comm, p, q, Pi.single_apply]
+  simp [E, add_lie_vf, lie_add_vf, lie_scale, scale_lie, partial_comm, p, q, Pi.single_apply]
 
 theorem E_comm_U : ⁅E i, U⁆ = 0 := by
-  simp [U, lie_add, lie_scale, E_comm_s, E_d]
+  simp [U, lie_add_vf, lie_scale, E_comm_s, E_d]
 
 theorem E_comm_A : ⁅E i, A j N⁆ = 0 := by
   simp [A, lie_scale, E_comm_s, E_p]
@@ -128,12 +140,12 @@ theorem E_comm_B : ⁅E i, B j N⁆ = 0 := by
   simp [B, lie_scale, E_comm_s, E_q]
 
 theorem T_comm_s : ⁅T N, (pderiv (Coord.s i) : VF)⁆ = 0 := by
-  simp [T, add_lie, scale_lie, partial_comm, ds_w, d, p, q, Pi.single_apply]
+  simp [T, add_lie_vf, scale_lie, partial_comm, ds_w, d, p, q, Pi.single_apply]
 
 theorem T_comm_U : ⁅T N, U⁆ = 0 := by
   have h (j : Bool) : T N (d j) = 0 := by
     simp [T, d, p, q, Pi.single_apply]
-  simp [U, lie_add, lie_scale, T_comm_s, h]
+  simp [U, lie_add_vf, lie_scale, T_comm_s, h]
 
 theorem T_comm_A : ⁅T N, A i N⁆ = 0 := by
   have h : T N (p i) = 0 := by simp [T, p, Pi.single_apply]
@@ -144,10 +156,10 @@ theorem T_comm_B : ⁅T N, B i N⁆ = 0 := by
   simp [B, lie_scale, T_comm_s, h]
 
 theorem U_comm_A : ⁅U, A i N⁆ = 0 := by
-  simp [U, A, add_lie, lie_scale, scale_lie, partial_comm, d, p, q, Pi.single_apply]
+  simp [U, A, add_lie_vf, lie_scale, scale_lie, partial_comm, d, p, q, Pi.single_apply]
 
 theorem U_comm_B : ⁅U, B i N⁆ = 0 := by
-  simp [U, B, add_lie, lie_scale, scale_lie, partial_comm, d, p, q, Pi.single_apply]
+  simp [U, B, add_lie_vf, lie_scale, scale_lie, partial_comm, d, p, q, Pi.single_apply]
 
 theorem A_comm_A : ⁅A i N, A j N⁆ = 0 := by
   simp [A, lie_scale, scale_lie, partial_comm, p, Pi.single_apply]
@@ -200,12 +212,12 @@ def bracket₂ (N : ℕ) : Section :=
 
 theorem anchor_bracket₁ {N : ℕ} (hN : Even N) :
     ⁅E false, T N⁆ = anchor N (bracket₁ N) := by
-  simp [T, lie_add, lie_scale, E_z, E_d, E_w false hN, E_w_ne N (by decide : false ≠ true),
+  simp [T, lie_add_vf, lie_scale, E_z, E_d, E_w false hN, E_w_ne N (by decide : false ≠ true),
     E_comm_z, E_comm_s, bracket₁, anchor_rel, smul_smul, smul_eq_mul]
 
 theorem anchor_bracket₂ {N : ℕ} (hN : Even N) :
     ⁅E true, T N⁆ = anchor N (bracket₂ N) := by
-  simp [T, lie_add, lie_scale, E_z, E_d, E_w true hN, E_w_ne N (by decide : true ≠ false),
+  simp [T, lie_add_vf, lie_scale, E_z, E_d, E_w true hN, E_w_ne N (by decide : true ≠ false),
     E_comm_z, E_comm_s, bracket₂, anchor_rel, anchor_basis_U, U, smul_smul,
     smul_eq_mul, smul_add, smul_sub, mul_comm, mul_assoc, mul_left_comm]
 

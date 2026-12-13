@@ -247,7 +247,7 @@ theorem anchor_Q (N : ℕ) : anchor N (Q N) = 0 := by
 
 theorem anchor_deriv (N : ℕ) (u : Section) :
     anchor N (coeff (E true) u) = ⁅E true, anchor N u⁆ := by
-  simp [anchor, coeff, lie_add, lie_scale, E_comm_U, E_comm_A, E_comm_B]
+  simp [anchor, coeff, lie_add_vf, lie_scale, E_comm_U, E_comm_A, E_comm_B]
 
 theorem anchor_jet (hN : Even (n+1)) (k : ℕ) :
     expanded n ((data n).jet k) = 0 := by
@@ -255,7 +255,10 @@ theorem anchor_jet (hN : Even (n+1)) (k : ℕ) :
   induction k with
   | zero => exact anchor_S _
   | succ k ih =>
-    rw [Function.iterate_succ_apply', anchor_deriv, ih, lie_zero]
+    rw [Function.iterate_succ_apply', anchor_deriv, ih]
+    apply Derivation.ext
+    intro f
+    simp [Derivation.commutator_apply]
 
 theorem anchor_C (j : Fin (n + 1)) : expanded n (unitVec (C j)) = 0 := by
   simp [expanded, anchor, project, unitVec, C, e₁, e₂, Enlargement.T, Pi.single_apply]
@@ -293,12 +296,18 @@ def FrameEq (n : ℕ) (i j : Frame n) : Prop :=
 
 theorem FrameEq.symm {i j : Frame n} (h : FrameEq n i j) : FrameEq n j i := by
   unfold FrameEq at *
-  rw [← lie_skew, h, neg_add, ← neg_smul, ← neg_smul, neg_sub, neg_sub]
+  rw [← lie_skew, h]
+  apply Derivation.ext
+  intro f
+  simp only [Derivation.neg_apply, Derivation.smul_apply, Derivation.add_apply, smul_eq_mul]
+  ring
 
 theorem frame_eq_C (j : Fin (n+1)) (i : Frame n) : FrameEq n (C j) i := by
   unfold FrameEq
   rw [anchor_C]
-  simp [unitVec, C, e₁, e₂, Enlargement.T]
+  apply Derivation.ext
+  intro f
+  simp [unitVec, C, e₁, e₂, Enlargement.T, Derivation.commutator_apply]
 
 set_option maxHeartbeats 1500000 in
 theorem frame_eq_ordered (hN : Even (n+1)) (i j : Fin 8) (h : i ≤ j) :
